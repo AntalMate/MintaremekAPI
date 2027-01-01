@@ -112,7 +112,7 @@ namespace MintaremekAPI.Controllers
         {
             try
             {
-                var user = _context.Users.Find(id);
+                var user = _context.Users.FirstOrDefault(s=>s.Id==id);
                 if (user == null)
                 {
                     return NotFound("Hiányzó azonosító " + id);
@@ -126,6 +126,31 @@ namespace MintaremekAPI.Controllers
             catch (Exception ex)
             {
                 return StatusCode(500, ex.Message);
+            }
+        }
+
+        [HttpDelete("Delete/{id}")]
+        public IActionResult Delete(int id)
+        {
+            try
+            {
+                var eredmeny = _context.Users.FirstOrDefault(s => s.Id == id);
+                if (eredmeny == null)
+                {
+                    return NotFound("Hiányzó azonosító " + id);
+                }
+                _context.ChangeTracker.Clear();
+                _context.Users.Remove(eredmeny);
+                _context.SaveChanges();
+
+
+                return Ok("Sikeres törlés");
+            }
+            catch (Exception ex)
+            {
+                {
+                    return StatusCode(500, ex.Message);
+                }
             }
         }
     }
