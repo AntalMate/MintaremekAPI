@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Argon2Sharp;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MintaremekAPI.DTOs;
@@ -82,7 +83,7 @@ namespace MintaremekAPI.Controllers
         {
             try
             {
-                var user = _context.Users.Find(id);
+                var user = _context.Users.FirstOrDefault(s=> s.Id==id);
                 if (user == null)
                 {
                     return NotFound("Hiányzó azonosító " + id);
@@ -99,6 +100,28 @@ namespace MintaremekAPI.Controllers
                 user.Permission = dto.Permission;
                 _context.SaveChanges();
                 return Ok("Sikeres módosítás");
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, ex.Message);
+            }
+        }
+
+        [HttpPut("User/ChPwd/{id}")]
+        public IActionResult ChPwd(int id, ChPwdDTO dto)
+        {
+            try
+            {
+                var user = _context.Users.Find(id);
+                if (user == null)
+                {
+                    return NotFound("Hiányzó azonosító " + id);
+                }
+
+                user.Hash = Argon2PhcFormat.HashToPhcStringWithAutoSalt(dto.Hash);
+
+                _context.SaveChanges();
+                return Ok("Sikeres jelszómódosítás");
             }
             catch (Exception ex)
             {
